@@ -1848,3 +1848,15 @@ svg {
     filter: grayscale(1) invert(0.92) contrast(0.9);
   }
 }
+
+.contact__phones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.ftr__tels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}

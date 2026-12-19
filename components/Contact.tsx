@@ -79,6 +79,16 @@ export default function Contact() {
             </a>
             <dl>
               <div>
+                <dt className="label">Telefon</dt>
+                <dd className="contact__phones">
+                  {SITE.phones.map((p) => (
+                    <a key={p} href={telHref(p)}>
+                      {p}
+                    </a>
+                  ))}
+                </dd>
+              </div>
+              <div>
                 <dt className="label">WhatsApp</dt>
                 <dd>
                   <a href={waHref(SITE.phone)} target="_blank" rel="noreferrer">

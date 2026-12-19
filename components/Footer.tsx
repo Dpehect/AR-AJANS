@@ -7,9 +7,13 @@ export default function Footer() {
     <footer className="ftr">
       <div className="wrap ftr__top">
         <p className="label">© {year} AR AJANS · Adana</p>
-        <a href={telHref(SITE.phone)} className="ftr__tel">
-          {SITE.phone}
-        </a>
+        <div className="ftr__tels">
+          {[SITE.phone, ...SITE.phones].map((p) => (
+            <a key={p} href={telHref(p)} className="ftr__tel">
+              {p}
+            </a>
+          ))}
+        </div>
         <nav className="ftr__links" aria-label="Alt menü">
           <a href="#isler">İşler</a>
           <a href="#hakkimizda">Hakkımızda</a>

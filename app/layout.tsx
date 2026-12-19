@@ -92,7 +92,7 @@ const jsonLd = {
   url: SITE.url,
   image: `${SITE.url}/og.jpg`,
   logo: `${SITE.url}/icon.svg`,
-  telephone: SITE.phone.replace(/\s/g, ""),
+  telephone: [SITE.phone, ...SITE.phones].map((p) => p.replace(/\s/g, "")),
   address: { "@type": "PostalAddress", addressLocality: "Seyhan", addressRegion: "Adana", addressCountry: "TR" },
   geo: { "@type": "GeoCoordinates", latitude: SITE.geo.lat, longitude: SITE.geo.lng },
   hasMap: mapsHref,
