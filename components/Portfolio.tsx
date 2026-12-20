@@ -8,9 +8,6 @@ import WorkMedia from "./WorkMedia";
 
 type Filter = "tumu" | Category;
 
-// Görünür sıraya göre kart genişliği: geniş+dar, dar+geniş, yarım+yarım
-const PATTERN = ["wide", "narrow", "narrow", "wide", "half", "half"] as const;
-
 export default function Portfolio() {
   const [filter, setFilter] = useState<Filter>("tumu");
   const root = useRef<HTMLElement>(null);
@@ -96,12 +93,11 @@ export default function Portfolio() {
           {WORKS.map((w) => {
             const vi = visibleSlugs.indexOf(w.slug);
             const show = vi !== -1;
-            const size = show ? PATTERN[vi % PATTERN.length] : "half";
             return (
               <article
                 key={w.slug}
                 data-flip-id={w.slug}
-                className={`pcard pcard--${size}${show ? "" : " is-hidden"}`}
+                className={`pcard${show ? "" : " is-hidden"}`}
                 data-media-host
                 aria-hidden={!show}
               >
