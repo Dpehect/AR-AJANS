@@ -753,18 +753,15 @@ svg {
 .show__track {
   display: flex;
   align-items: flex-start;
-  gap: 2.2vw;
+  gap: clamp(1rem, 1.6vw, 1.75rem);
   padding: 3rem var(--pad) 3rem;
   width: max-content;
 }
 .scard {
   position: relative;
-  width: min(56vw, calc(54vh * 16 / 9));
+  // portföy kartlarıyla aynı genişlik (3 sütunlu ızgaranın bir sütunu)
+  width: calc((min(100vw, 1760px) - 2 * var(--pad) - 2 * clamp(1rem, 1.6vw, 1.75rem)) / 3);
   flex: none;
-  &:nth-child(even) {
-    width: min(42vw, calc(42vh * 16 / 9));
-    margin-top: 8vh;
-  }
 }
 .scard__hit {
   position: absolute;
@@ -773,7 +770,7 @@ svg {
 }
 .scard__frame {
   position: relative;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   background: var(--bg-2);
   .wmedia {
@@ -801,6 +798,7 @@ svg {
 }
 .scard__meta {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
@@ -809,7 +807,7 @@ svg {
     font-family: var(--f-display);
     font-stretch: 72%;
     font-weight: 720;
-    font-size: clamp(1.4rem, 2vw, 2rem);
+    font-size: clamp(1.3rem, 1.7vw, 1.75rem);
     text-transform: uppercase;
     line-height: 1;
   }
@@ -831,7 +829,8 @@ svg {
 }
 .show__end {
   flex: none;
-  align-self: stretch;
+  align-self: flex-start;
+  aspect-ratio: 16 / 10;
   width: clamp(14rem, 20vw, 22rem);
   margin-top: 0;
   display: flex;
@@ -872,16 +871,21 @@ svg {
     }
   }
 }
+@media (max-width: 1100px) {
+  .scard {
+    width: calc((100vw - 2 * var(--pad) - clamp(1rem, 1.6vw, 1.75rem)) / 2);
+  }
+}
 @media (min-width: $bp-md) {
   .show {
     height: 100vh;
     height: 100svh;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: center;
   }
   .show__head {
-    padding-top: clamp(5.5rem, 11vh, 8rem);
+    padding-top: clamp(4.5rem, 8vh, 6rem);
   }
   .show__track {
     padding-bottom: clamp(2rem, 5vh, 4rem);
@@ -908,8 +912,7 @@ svg {
       display: none;
     }
   }
-  .scard,
-  .scard:nth-child(even) {
+  .scard {
     width: 84vw;
     margin-top: 0;
     scroll-snap-align: start;
