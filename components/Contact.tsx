@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { SITE, mapsEmbed, mapsHref, telHref, waHref } from "@/lib/site";
+import { SITE, telHref, waHref } from "@/lib/site";
 import { gsap, prefersReducedMotion, useIsoLayoutEffect } from "@/lib/gsap";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -79,16 +79,6 @@ export default function Contact() {
             </a>
             <dl>
               <div>
-                <dt className="label">Telefon</dt>
-                <dd className="contact__phones">
-                  {SITE.phones.map((p) => (
-                    <a key={p} href={telHref(p)}>
-                      {p}
-                    </a>
-                  ))}
-                </dd>
-              </div>
-              <div>
                 <dt className="label">WhatsApp</dt>
                 <dd>
                   <a href={waHref(SITE.phone)} target="_blank" rel="noreferrer">
@@ -99,22 +89,11 @@ export default function Contact() {
               <div>
                 <dt className="label">Adres</dt>
                 <dd>
-                  <a href={mapsHref} target="_blank" rel="noreferrer">
-                    {SITE.address} — Haritada aç ↗
-                  </a>
-                  <span className="contact__geo">{SITE.geo.dms}</span>
+                  {SITE.address}
                 </dd>
               </div>
             </dl>
-            <div className="contact__map">
-              <iframe
-                src={mapsEmbed}
-                title="AR AJANS konumu — Adana"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-              />
-            </div>
+            <p className="contact__tagline label">{SITE.tagline}</p>
           </div>
 
           <form className="contact__form" onSubmit={onSubmit} noValidate={false}>

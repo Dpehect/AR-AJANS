@@ -4,7 +4,7 @@ import "@fontsource-variable/instrument-sans/index.css";
 import "@fontsource/cormorant-garamond/400.css";
 import "lenis/dist/lenis.css";
 import "./globals.scss";
-import { SITE, mapsHref } from "@/lib/site";
+import { SITE } from "@/lib/site";
 
 const TITLE = "AR AJANS — Adana Reklam Ajansı | Katalog, Broşür, Kartvizit, Reklam Filmi";
 const DESCRIPTION =
@@ -55,8 +55,6 @@ export const metadata: Metadata = {
   other: {
     "geo.region": "TR-01",
     "geo.placename": "Adana",
-    "geo.position": `${SITE.geo.lat};${SITE.geo.lng}`,
-    ICBM: `${SITE.geo.lat}, ${SITE.geo.lng}`,
   },
 };
 
@@ -91,11 +89,9 @@ const jsonLd = {
   description: DESCRIPTION,
   url: SITE.url,
   image: `${SITE.url}/og.jpg`,
-  logo: `${SITE.url}/icon.svg`,
-  telephone: [SITE.phone, ...SITE.phones].map((p) => p.replace(/\s/g, "")),
+  logo: `${SITE.url}/logo.png`,
+  telephone: "+90" + SITE.phone.replace(/\D/g, "").replace(/^0/, ""),
   address: { "@type": "PostalAddress", addressLocality: "Seyhan", addressRegion: "Adana", addressCountry: "TR" },
-  geo: { "@type": "GeoCoordinates", latitude: SITE.geo.lat, longitude: SITE.geo.lng },
-  hasMap: mapsHref,
   areaServed: [{ "@type": "City", name: "Adana" }, { "@type": "Country", name: "Türkiye" }],
   knowsAbout: SERVICES,
   hasOfferCatalog: {

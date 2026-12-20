@@ -7,8 +7,7 @@ import { useSite } from "./Providers";
 
 const MAX_SEGMENT = 14; // bir film en fazla kaç saniye görünsün
 const FALLBACK_SEGMENT = 7; // süre henüz bilinmiyorsa
-const BRAND = "AR AJANS";
-const INTRO_SUB = ["Katalog", "Broşür", "Kartvizit", "Animasyon", "Reklam Filmi"];
+const INTRO_SUB = ["AR", "AJANS", "REKLAM", "TASARIM", "HİZMETLERİ"];
 
 export default function Hero() {
   const reel = HERO_REEL.map(workBySlug).filter(Boolean) as Work[];
@@ -51,8 +50,12 @@ export default function Hero() {
         .fromTo(".intro__book .pg", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, ease: "power3.inOut", stagger: 0.12 }, 0.05)
         .fromTo(".intro__book .spine", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, ease: "power3.inOut" }, 0.35)
         // logotip: maskeden yükselir, harf aralığı toplanır
-        .from(".intro__word span", { yPercent: 105, duration: 1.2, stagger: 0.045, ease: "expo.out" }, 0.55)
-        .fromTo(".intro__word", { letterSpacing: "0.32em" }, { letterSpacing: "0.04em", duration: 1.8, ease: "expo.inOut" }, 0.5)
+        .fromTo(
+          ".intro__logo",
+          { clipPath: "inset(100% 0% 0% 0%)", scale: 0.9, y: 30, filter: "blur(8px) drop-shadow(0 18px 40px rgba(0,0,0,0.55))" },
+          { clipPath: "inset(0% 0% 0% 0%)", scale: 1, y: 0, filter: "blur(0px) drop-shadow(0 18px 40px rgba(0,0,0,0.55))", duration: 1.5, ease: "expo.out" },
+          0.5,
+        )
         .from(".intro__sub span", { opacity: 0, y: 8, duration: 0.8, stagger: 0.07, ease: "power2.out" }, 1.15)
         // kapanış: içerik söner, kapaklar iki yana açılır
         .to([".intro__center", ".intro__meta"], { opacity: 0, y: -14, duration: 0.55, ease: "power2.in" }, 2.25)
@@ -175,24 +178,17 @@ export default function Hero() {
             <path className="spine" pathLength={1} d="M110 144 L110 112" />
           </svg>
           <div className="intro__brand">
-            <div className="intro__word">
-              {BRAND.split("").map((ch, i) => (
-                <span key={i}>{ch === " " ? "\u00a0" : ch}</span>
-              ))}
-            </div>
+            <img className="intro__logo" src="/logo.webp" alt="" width={650} height={458} />
             <p className="intro__sub">
               {INTRO_SUB.map((w, i) => (
-                <span key={w}>
-                  {i > 0 && <em>·</em>}
-                  {w}
-                </span>
+                <span key={i}>{w}</span>
               ))}
             </p>
           </div>
         </div>
 
         <div className="intro__meta label">
-          <span>Adana — Reklam Ajansı</span>
+          <span>Seyhan / Adana</span>
           <span className="intro__progress">
             <i />
           </span>
@@ -201,7 +197,7 @@ export default function Hero() {
       </div>
 
       <div className="hero__content">
-        <p className="label hero__kicker">AR AJANS — Katalog, broşür, kartvizit & reklam filmi · Adana</p>
+        <p className="label hero__kicker">AR AJANS REKLAM TASARIM HİZMETLERİ · Seyhan / Adana</p>
         <h1 className="hero__title">
           <span className="line">
             <span>Her işte</span>
