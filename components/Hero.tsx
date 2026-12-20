@@ -7,6 +7,9 @@ import { useSite } from "./Providers";
 
 const MAX_SEGMENT = 14; // bir film en fazla kaç saniye görünsün
 const FALLBACK_SEGMENT = 7; // süre henüz bilinmiyorsa
+const SERVICES = ["Katalog", "Broşür", "Kartvizit", "Etiket", "Ambalaj", "Afiş", "Animasyon", "Reklam Filmi"];
+const BRAND = "AR AJANS";
+const SWATCHES = ["#00a3e0", "#e6007e", "#ffd400", "#1a1a18", "#7fd1ef", "#f27fbe", "#ffe97f", "#8c8c8b", "#c4532d"];
 
 export default function Hero() {
   const reel = HERO_REEL.map(workBySlug).filter(Boolean) as Work[];
@@ -27,18 +30,49 @@ export default function Hero() {
         return;
       }
       const counter = { v: 0 };
+      const q = gsap.utils.selector(root.current!);
       const num = root.current!.querySelector<HTMLElement>(".intro__num");
+      const track = root.current!.querySelector<HTMLElement>(".intro__ticker-track");
+      const swatches = q(".intro__sw");
+      let lastWord = -1;
       const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-      tl.to(counter, {
-        v: 100,
-        duration: 1.1,
-        ease: "power2.inOut",
-        onUpdate: () => {
-          if (num) num.textContent = String(Math.round(counter.v)).padStart(3, "0");
-        },
-      })
-        .to(".intro__word span", { yPercent: -110, duration: 0.6, ease: "power3.in", stagger: 0.03 }, "-=0.25")
-        .to(".intro", { yPercent: -100, duration: 1.1, ease: "expo.inOut" }, "-=0.1")
+      tl
+        // kesim işaretleri ve register hedefleri
+        .from(".intro__crop", { scale: 0, duration: 0.7, stagger: 0.05, ease: "power3.out" }, 0)
+        .from(".intro__reg", { rotate: -180, scale: 0, opacity: 0, duration: 0.9, ease: "power3.out" }, 0.05)
+        // CMYK kalıpları kaymış hâlde basılır
+        .from(".intro__plate span", { yPercent: 70, opacity: 0, duration: 0.7, stagger: { each: 0.025, from: "start" } }, 0.15)
+        .from(".intro__ticker, .intro__meta", { opacity: 0, y: 12, duration: 0.6 }, 0.3)
+        // sayaç + renk skalası + hizmet adları
+        .to(
+          counter,
+          {
+            v: 100,
+            duration: 1.9,
+            ease: "power1.inOut",
+            onUpdate: () => {
+              const v = counter.v;
+              if (num) num.textContent = String(Math.round(v)).padStart(3, "0");
+              swatches.forEach((el, i) => el.classList.toggle("is-on", v >= ((i + 1) / swatches.length) * 100 - 4));
+              const w = Math.min(SERVICES.length - 1, Math.floor((v / 100) * SERVICES.length));
+              if (w !== lastWord && track) {
+                lastWord = w;
+                track.style.transform = `translateY(${-w * 1.25}em)`;
+              }
+            },
+          },
+          0.25,
+        )
+        // kalıplar register'a oturur, siyah kalıp basılır
+        .to(".intro__plate--c", { x: 0, y: 0, duration: 0.9, ease: "expo.inOut" }, 1.25)
+        .to(".intro__plate--m", { x: 0, y: 0, duration: 0.9, ease: "expo.inOut" }, 1.3)
+        .to(".intro__plate--y", { x: 0, y: 0, duration: 0.9, ease: "expo.inOut" }, 1.35)
+        .to(".intro__plate--k", { opacity: 1, duration: 0.35, ease: "power2.out" }, 2.05)
+        .to(".intro__reg", { rotate: 90, duration: 0.8, ease: "expo.inOut" }, 1.3)
+        .fromTo(".intro__rule", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.inOut" }, 2.1)
+        // kâğıt makineden çıkar
+        .to([".intro__stage", ".intro__meta", ".intro__crop", ".intro__reg"], { y: -40, opacity: 0, duration: 0.5, ease: "power3.in" }, 2.55)
+        .to(".intro", { yPercent: -100, duration: 1.1, ease: "expo.inOut" }, 2.75)
         .fromTo(".hero__media", { scale: 1.25 }, { scale: 1, duration: 2.2 }, "<")
         .from(".hero__title .line > span", { yPercent: 110, duration: 1.3, stagger: 0.09 }, "-=1.5")
         .fromTo(".hero__sig path", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, ease: "power2.inOut" }, "-=0.7")
@@ -145,14 +179,56 @@ export default function Hero() {
       </div>
 
       <div className="intro" aria-hidden="true">
-        <div className="intro__word">
-          {"AR".split("").map((c, i) => (
-            <span key={i}>{c}</span>
-          ))}
+        <span className="intro__crop intro__crop--tl" />
+        <span className="intro__crop intro__crop--tr" />
+        <span className="intro__crop intro__crop--bl" />
+        <span className="intro__crop intro__crop--br" />
+        <svg className="intro__reg intro__reg--l" viewBox="0 0 40 40">
+          <circle cx="20" cy="20" r="11" />
+          <circle cx="20" cy="20" r="5" />
+          <path d="M20 2v36M2 20h36" />
+        </svg>
+        <svg className="intro__reg intro__reg--r" viewBox="0 0 40 40">
+          <circle cx="20" cy="20" r="11" />
+          <circle cx="20" cy="20" r="5" />
+          <path d="M20 2v36M2 20h36" />
+        </svg>
+
+        <div className="intro__stage">
+          <div className="intro__plates">
+            {(["c", "m", "y", "k"] as const).map((p) => (
+              <div key={p} className={`intro__plate intro__plate--${p}`}>
+                {BRAND.split("").map((ch, i) => (
+                  <span key={i} className={ch === " " ? "is-space" : undefined}>
+                    {ch === " " ? "\u00a0" : ch}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+          <span className="intro__rule" />
+          <div className="intro__ticker">
+            <span className="intro__ticker-lbl">Şimdi baskıda —</span>
+            <span className="intro__ticker-win">
+              <span className="intro__ticker-track">
+                {SERVICES.map((w) => (
+                  <span key={w}>{w}</span>
+                ))}
+              </span>
+            </span>
+          </div>
         </div>
+
         <div className="intro__meta label">
-          <span>Baskı & animasyon</span>
-          <span className="intro__num">000</span>
+          <span>Adana · Baskı &amp; Animasyon</span>
+          <span className="intro__bar">
+            {SWATCHES.map((c) => (
+              <i key={c} className="intro__sw" style={{ background: c }} />
+            ))}
+          </span>
+          <span>
+            <span className="intro__num">000</span>%
+          </span>
         </div>
       </div>
 
