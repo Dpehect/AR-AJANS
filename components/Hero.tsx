@@ -178,7 +178,7 @@ export default function Hero() {
             <path className="spine" pathLength={1} d="M110 144 L110 112" />
           </svg>
           <div className="intro__brand">
-            <img className="intro__logo" src="/logo.webp" alt="" width={650} height={458} />
+            <img className="intro__logo" src="/logo.webp" alt="" width={858} height={602} />
             <p className="intro__sub">
               {INTRO_SUB.map((w, i) => (
                 <span key={i}>{w}</span>

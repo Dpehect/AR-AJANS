@@ -15,7 +15,7 @@ export default function FooterMark() {
   return (
     <div className="ftr__mark" ref={ref} aria-hidden="true">
       <span className="ftr__rule" />
-      <img className="ftr__logo" src="/logo.webp" alt="" width={650} height={458} />
+      <img className="ftr__logo" src="/logo.webp" alt="" width={858} height={602} />
       <span className="ftr__rule" />
       <span className="ftr__sub">AR AJANS REKLAM TASARIM HİZMETLERİ · Seyhan / Adana</span>
     </div>

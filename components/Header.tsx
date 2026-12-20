@@ -36,7 +36,7 @@ export default function Header() {
     <>
       <header className={`hdr${hidden && !open ? " is-hidden" : ""}${open ? " is-open" : ""}`}>
         <a href="#top" className="hdr__logo" aria-label="AR AJANS — başa dön" onClick={() => setOpen(false)}>
-          <img src="/logo.webp" alt="AR AJANS" width={650} height={458} />
+          <img src="/logo.webp" alt="AR AJANS" width={858} height={602} />
         </a>
         <nav className="hdr__nav" aria-label="Ana menü">
           {LINKS.map((l) => (
