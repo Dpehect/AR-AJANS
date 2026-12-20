@@ -7,9 +7,8 @@ import { useSite } from "./Providers";
 
 const MAX_SEGMENT = 14; // bir film en fazla kaç saniye görünsün
 const FALLBACK_SEGMENT = 7; // süre henüz bilinmiyorsa
-const SERVICES = ["Katalog", "Broşür", "Kartvizit", "Etiket", "Ambalaj", "Afiş", "Animasyon", "Reklam Filmi"];
 const BRAND = "AR AJANS";
-const SWATCHES = ["#00a3e0", "#e6007e", "#ffd400", "#1a1a18", "#7fd1ef", "#f27fbe", "#ffe97f", "#8c8c8b", "#c4532d"];
+const INTRO_SUB = ["Katalog", "Broşür", "Kartvizit", "Animasyon", "Reklam Filmi"];
 
 export default function Hero() {
   const reel = HERO_REEL.map(workBySlug).filter(Boolean) as Work[];
@@ -30,50 +29,36 @@ export default function Hero() {
         return;
       }
       const counter = { v: 0 };
-      const q = gsap.utils.selector(root.current!);
       const num = root.current!.querySelector<HTMLElement>(".intro__num");
-      const track = root.current!.querySelector<HTMLElement>(".intro__ticker-track");
-      const swatches = q(".intro__sw");
-      let lastWord = -1;
       const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
       tl
-        // kesim işaretleri ve register hedefleri
-        .from(".intro__crop", { scale: 0, duration: 0.7, stagger: 0.05, ease: "power3.out" }, 0)
-        .from(".intro__reg", { rotate: -180, scale: 0, opacity: 0, duration: 0.9, ease: "power3.out" }, 0.05)
-        // CMYK kalıpları kaymış hâlde basılır
-        .from(".intro__plate span", { yPercent: 70, opacity: 0, duration: 0.7, stagger: { each: 0.025, from: "start" } }, 0.15)
-        .from(".intro__ticker, .intro__meta", { opacity: 0, y: 12, duration: 0.6 }, 0.3)
-        // sayaç + renk skalası + hizmet adları
+        // sayaç ve ince ilerleme çizgisi
         .to(
           counter,
           {
             v: 100,
-            duration: 1.9,
-            ease: "power1.inOut",
+            duration: 2.1,
+            ease: "power2.inOut",
             onUpdate: () => {
-              const v = counter.v;
-              if (num) num.textContent = String(Math.round(v)).padStart(3, "0");
-              swatches.forEach((el, i) => el.classList.toggle("is-on", v >= ((i + 1) / swatches.length) * 100 - 4));
-              const w = Math.min(SERVICES.length - 1, Math.floor((v / 100) * SERVICES.length));
-              if (w !== lastWord && track) {
-                lastWord = w;
-                track.style.transform = `translateY(${-w * 1.25}em)`;
-              }
+              if (num) num.textContent = String(Math.round(counter.v)).padStart(3, "0");
             },
           },
-          0.25,
+          0,
         )
-        // kalıplar register'a oturur, siyah kalıp basılır
-        .to(".intro__plate--c", { x: 0, y: 0, duration: 0.9, ease: "expo.inOut" }, 1.25)
-        .to(".intro__plate--m", { x: 0, y: 0, duration: 0.9, ease: "expo.inOut" }, 1.3)
-        .to(".intro__plate--y", { x: 0, y: 0, duration: 0.9, ease: "expo.inOut" }, 1.35)
-        .to(".intro__plate--k", { opacity: 1, duration: 0.35, ease: "power2.out" }, 2.05)
-        .to(".intro__reg", { rotate: 90, duration: 0.8, ease: "expo.inOut" }, 1.3)
-        .fromTo(".intro__rule", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.inOut" }, 2.1)
-        // kâğıt makineden çıkar
-        .to([".intro__stage", ".intro__meta", ".intro__crop", ".intro__reg"], { y: -40, opacity: 0, duration: 0.5, ease: "power3.in" }, 2.55)
-        .to(".intro", { yPercent: -100, duration: 1.1, ease: "expo.inOut" }, 2.75)
-        .fromTo(".hero__media", { scale: 1.25 }, { scale: 1, duration: 2.2 }, "<")
+        .fromTo(".intro__progress i", { scaleX: 0 }, { scaleX: 1, duration: 2.1, ease: "power2.inOut" }, 0)
+        .from(".intro__meta", { opacity: 0, y: 10, duration: 0.8 }, 0.1)
+        // açık katalog: sayfa çizgileri çizilir
+        .fromTo(".intro__book .pg", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, ease: "power3.inOut", stagger: 0.12 }, 0.05)
+        .fromTo(".intro__book .spine", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, ease: "power3.inOut" }, 0.35)
+        // logotip: maskeden yükselir, harf aralığı toplanır
+        .from(".intro__word span", { yPercent: 105, duration: 1.2, stagger: 0.045, ease: "expo.out" }, 0.55)
+        .fromTo(".intro__word", { letterSpacing: "0.32em" }, { letterSpacing: "0.04em", duration: 1.8, ease: "expo.inOut" }, 0.5)
+        .from(".intro__sub span", { opacity: 0, y: 8, duration: 0.8, stagger: 0.07, ease: "power2.out" }, 1.15)
+        // kapanış: içerik söner, kapaklar iki yana açılır
+        .to([".intro__center", ".intro__meta"], { opacity: 0, y: -14, duration: 0.55, ease: "power2.in" }, 2.25)
+        .to(".intro__half--l", { xPercent: -100, duration: 1.25, ease: "expo.inOut" }, 2.55)
+        .to(".intro__half--r", { xPercent: 100, duration: 1.25, ease: "expo.inOut" }, 2.55)
+        .fromTo(".hero__media", { scale: 1.2 }, { scale: 1, duration: 2.4 }, 2.55)
         .from(".hero__title .line > span", { yPercent: 110, duration: 1.3, stagger: 0.09 }, "-=1.5")
         .fromTo(".hero__sig path", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, ease: "power2.inOut" }, "-=0.7")
         .from([".hero__kicker", ".hero__actions", ".hero__bar"], { y: 24, opacity: 0, duration: 1, stagger: 0.08 }, "-=1.1")
@@ -179,56 +164,39 @@ export default function Hero() {
       </div>
 
       <div className="intro" aria-hidden="true">
-        <span className="intro__crop intro__crop--tl" />
-        <span className="intro__crop intro__crop--tr" />
-        <span className="intro__crop intro__crop--bl" />
-        <span className="intro__crop intro__crop--br" />
-        <svg className="intro__reg intro__reg--l" viewBox="0 0 40 40">
-          <circle cx="20" cy="20" r="11" />
-          <circle cx="20" cy="20" r="5" />
-          <path d="M20 2v36M2 20h36" />
-        </svg>
-        <svg className="intro__reg intro__reg--r" viewBox="0 0 40 40">
-          <circle cx="20" cy="20" r="11" />
-          <circle cx="20" cy="20" r="5" />
-          <path d="M20 2v36M2 20h36" />
-        </svg>
+        <span className="intro__half intro__half--l" />
+        <span className="intro__half intro__half--r" />
 
-        <div className="intro__stage">
-          <div className="intro__plates">
-            {(["c", "m", "y", "k"] as const).map((p) => (
-              <div key={p} className={`intro__plate intro__plate--${p}`}>
-                {BRAND.split("").map((ch, i) => (
-                  <span key={i} className={ch === " " ? "is-space" : undefined}>
-                    {ch === " " ? "\u00a0" : ch}
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-          <span className="intro__rule" />
-          <div className="intro__ticker">
-            <span className="intro__ticker-lbl">Şimdi baskıda —</span>
-            <span className="intro__ticker-win">
-              <span className="intro__ticker-track">
-                {SERVICES.map((w) => (
-                  <span key={w}>{w}</span>
-                ))}
-              </span>
-            </span>
+        <div className="intro__center">
+          <svg className="intro__book" viewBox="0 0 220 150">
+            <path className="pg" pathLength={1} d="M110 6 L14 10 L10 140 L110 144" />
+            <path className="pg" pathLength={1} d="M110 6 L206 10 L210 140 L110 144" />
+            <path className="spine" pathLength={1} d="M110 6 L110 38" />
+            <path className="spine" pathLength={1} d="M110 144 L110 112" />
+          </svg>
+          <div className="intro__brand">
+            <div className="intro__word">
+              {BRAND.split("").map((ch, i) => (
+                <span key={i}>{ch === " " ? "\u00a0" : ch}</span>
+              ))}
+            </div>
+            <p className="intro__sub">
+              {INTRO_SUB.map((w, i) => (
+                <span key={w}>
+                  {i > 0 && <em>·</em>}
+                  {w}
+                </span>
+              ))}
+            </p>
           </div>
         </div>
 
         <div className="intro__meta label">
-          <span>Adana · Baskı &amp; Animasyon</span>
-          <span className="intro__bar">
-            {SWATCHES.map((c) => (
-              <i key={c} className="intro__sw" style={{ background: c }} />
-            ))}
+          <span>Adana — Reklam Ajansı</span>
+          <span className="intro__progress">
+            <i />
           </span>
-          <span>
-            <span className="intro__num">000</span>%
-          </span>
+          <span className="intro__num">000</span>
         </div>
       </div>
 
