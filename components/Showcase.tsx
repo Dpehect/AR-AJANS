@@ -75,7 +75,7 @@ export default function Showcase() {
         <h2 id="show-title" className="h-display show__title">
           Son dönemden
           <br />
-          dört iş.
+          altı iş.
         </h2>
       </div>
 

@@ -12,60 +12,35 @@ const INTRO_SUB = ["AR", "AJANS", "REKLAM", "TASARIM", "HİZMETLERİ"];
 export default function Hero() {
   const reel = HERO_REEL.map(workBySlug).filter(Boolean) as Work[];
   const [active, setActive] = useState(0);
+  // Sadece oynayan ve sıradaki film yüklenir; diğerleri istek bile atmaz.
+  const [armed, setArmed] = useState<number[]>([0]);
   const root = useRef<HTMLElement>(null);
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
   const bars = useRef<(HTMLSpanElement | null)[]>([]);
   const inView = useRef(true);
   const { openWork } = useSite();
 
-  // Giriş animasyonu
+  // Giriş: perde (preloader) tamamen CSS ile çalışır, JS'i beklemez.
+  // JS yüklendiğinde sadece hero içeriğinin girişini perdeyle senkronlar.
   useIsoLayoutEffect(() => {
     if (!root.current) return;
     const reduce = prefersReducedMotion();
+    const curtain = root.current.querySelector<HTMLElement>(".intro__half--l");
+    const anim = curtain?.getAnimations?.()[0];
+    const elapsed = anim && typeof anim.currentTime === "number" ? anim.currentTime / 1000 : 99;
+    const OPEN_AT = 2.55; // perdenin açılmaya başladığı an (CSS ile aynı)
+    if (reduce || elapsed > OPEN_AT + 1.2) {
+      // perde zaten açıldıysa içeriği gizleyip yeniden göstermeyelim
+      root.current.querySelector<HTMLElement>(".intro")?.classList.add("is-done");
+      return;
+    }
+    const delay = Math.max(0, OPEN_AT - elapsed);
     const ctx = gsap.context(() => {
-      if (reduce) {
-        gsap.set(".intro", { display: "none" });
-        return;
-      }
-      const counter = { v: 0 };
-      const num = root.current!.querySelector<HTMLElement>(".intro__num");
-      const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-      tl
-        // sayaç ve ince ilerleme çizgisi
-        .to(
-          counter,
-          {
-            v: 100,
-            duration: 2.1,
-            ease: "power2.inOut",
-            onUpdate: () => {
-              if (num) num.textContent = String(Math.round(counter.v)).padStart(3, "0");
-            },
-          },
-          0,
-        )
-        .fromTo(".intro__progress i", { scaleX: 0 }, { scaleX: 1, duration: 2.1, ease: "power2.inOut" }, 0)
-        .from(".intro__meta", { opacity: 0, y: 10, duration: 0.8 }, 0.1)
-        // açık katalog: sayfa çizgileri çizilir
-        .fromTo(".intro__book .pg", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, ease: "power3.inOut", stagger: 0.12 }, 0.05)
-        .fromTo(".intro__book .spine", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, ease: "power3.inOut" }, 0.35)
-        // logotip: maskeden yükselir, harf aralığı toplanır
-        .fromTo(
-          ".intro__logo",
-          { clipPath: "inset(100% 0% 0% 0%)", scale: 0.9, y: 30, filter: "blur(8px) drop-shadow(0 18px 40px rgba(0,0,0,0.55))" },
-          { clipPath: "inset(0% 0% 0% 0%)", scale: 1, y: 0, filter: "blur(0px) drop-shadow(0 18px 40px rgba(0,0,0,0.55))", duration: 1.5, ease: "expo.out" },
-          0.5,
-        )
-        .from(".intro__sub span", { opacity: 0, y: 8, duration: 0.8, stagger: 0.07, ease: "power2.out" }, 1.15)
-        // kapanış: içerik söner, kapaklar iki yana açılır
-        .to([".intro__center", ".intro__meta"], { opacity: 0, y: -14, duration: 0.55, ease: "power2.in" }, 2.25)
-        .to(".intro__half--l", { xPercent: -100, duration: 1.25, ease: "expo.inOut" }, 2.55)
-        .to(".intro__half--r", { xPercent: 100, duration: 1.25, ease: "expo.inOut" }, 2.55)
-        .fromTo(".hero__media", { scale: 1.2 }, { scale: 1, duration: 2.4 }, 2.55)
-        .from(".hero__title .line > span", { yPercent: 110, duration: 1.3, stagger: 0.09 }, "-=1.5")
-        .fromTo(".hero__sig path", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, ease: "power2.inOut" }, "-=0.7")
-        .from([".hero__kicker", ".hero__actions", ".hero__bar"], { y: 24, opacity: 0, duration: 1, stagger: 0.08 }, "-=1.1")
-        .set(".intro", { display: "none" });
+      const tl = gsap.timeline({ delay, defaults: { ease: "expo.out" } });
+      tl.fromTo(".hero__media", { scale: 1.2 }, { scale: 1, duration: 2.4 }, 0)
+        .from(".hero__title .line > span", { yPercent: 110, duration: 1.3, stagger: 0.09 }, 0.4)
+        .fromTo(".hero__sig path", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, ease: "power2.inOut" }, 1.0)
+        .from([".hero__kicker", ".hero__actions", ".hero__bar"], { y: 24, opacity: 0, duration: 1, stagger: 0.08 }, 0.6);
     }, root);
     return () => ctx.revert();
   }, []);
@@ -107,9 +82,9 @@ export default function Hero() {
         setTimeout(() => v.pause(), 1300);
       }
     });
-    // sıradakini ısıt
-    const nextV = videos.current[(active + 1) % reel.length];
-    if (nextV && nextV.preload !== "auto") nextV.preload = "auto";
+    // sıradakini ısıt (ilk açılışta perde kalktıktan sonra)
+    const next = (active + 1) % reel.length;
+    const warm = setTimeout(() => setArmed((a) => (a.includes(next) && a.includes(active) ? a : [...new Set([...a, active, next])])), active === 0 ? 4000 : 0);
 
     let raf = 0;
     let last = performance.now();
@@ -135,7 +110,10 @@ export default function Hero() {
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(warm);
+    };
   }, [active, reel.length]);
 
   const current = reel[active];
@@ -151,13 +129,13 @@ export default function Hero() {
                 videos.current[i] = el;
               }}
               className={`hero__video${i === active ? " is-active" : ""}`}
-              src={w.heroVideo ?? w.video}
-              poster={w.heroPoster ?? w.poster}
+              src={armed.includes(i) || i === active ? (w.heroVideo ?? w.video) : undefined}
+              poster={armed.includes(i) || i === active ? (w.heroPoster ?? w.poster) : undefined}
               muted
               loop
               playsInline
               autoPlay={i === 0}
-              preload={i === 0 ? "auto" : "metadata"}
+              preload={i === active ? "auto" : "metadata"}
               style={w.heroDim ? { filter: `brightness(${w.heroDim})` } : undefined}
               aria-hidden="true"
             />
@@ -192,7 +170,7 @@ export default function Hero() {
           <span className="intro__progress">
             <i />
           </span>
-          <span className="intro__num">000</span>
+          <span className="intro__num" />
         </div>
       </div>
 

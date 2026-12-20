@@ -27,9 +27,84 @@ export interface Work {
   heroPoster?: string;
   /** Hero'da başlık okunsun diye video parlaklığı (0–1). Açık tonlu videolar için. */
   heroDim?: number;
+  /** 9:16 dikey film: kartlarda kırpılmadan gösterilir */
+  vertical?: boolean;
 }
 
 export const WORKS: Work[] = [
+  {
+    slug: "animasyon-400tl",
+    title: "Animasyon Videosu · 400 TL",
+    brand: "AR AJANS",
+    category: "reklam-filmi",
+    year: 2026,
+    duration: "0:25",
+    description:
+      "Yerel işletmeler için 400 TL'lik animasyon videosu hizmetimizin reklam filmi. Raftaki ürün, masadaki broşür ve telefondaki paylaşım hareketlenir: ürün tanıtımı, reklam filmi ve sosyal medya animasyonu.",
+    video: "/media/animasyon-400tl.mp4",
+    poster: "/media/animasyon-400tl.jpg",
+    heroVideo: "/media/animasyon-400tl-hero.mp4",
+    heroPoster: "/media/animasyon-400tl-hero.jpg",
+    heroDim: 0.62,
+  },
+  {
+    slug: "iz-reklam-filmi",
+    title: "Her Marka Bir İz Bırakır",
+    brand: "AR AJANS",
+    category: "reklam-filmi",
+    year: 2026,
+    duration: "0:31",
+    description:
+      "Markamızın manifesto filmi. Kimi unutulur, kimi akılda kalır; biz ikincisini tasarlıyoruz. 3D sahneler, kinetik tipografi ve özgün müzik.",
+    video: "/media/iz-reklam-filmi.mp4",
+    poster: "/media/iz-reklam-filmi.jpg",
+    heroVideo: "/media/iz-reklam-filmi-hero.mp4",
+    heroPoster: "/media/iz-reklam-filmi-hero.jpg",
+    heroDim: 0.75,
+  },
+  {
+    slug: "animasyon-videosu",
+    title: "Markanız Hâlâ Sabit mi?",
+    brand: "AR AJANS",
+    category: "reklam-filmi",
+    year: 2026,
+    duration: "0:27",
+    description:
+      "Animasyon videosu hizmetimizin tempolu tanıtım filmi. Broşürden fırlayan 3D şekiller, telefonda ve dev LED ekranda oynayan animasyonlar, altın 400 TL.",
+    video: "/media/animasyon-videosu.mp4",
+    poster: "/media/animasyon-videosu.jpg",
+    heroVideo: "/media/animasyon-videosu-hero.mp4",
+    heroPoster: "/media/animasyon-videosu-hero.jpg",
+    heroDim: 0.7,
+  },
+  {
+    slug: "marka-filmi",
+    title: "AR AJANS Marka Filmi",
+    brand: "AR AJANS",
+    category: "reklam-filmi",
+    year: 2026,
+    duration: "0:38",
+    description:
+      "Katalog, kartvizit ve ambalaj işlerimizi tek filmde anlatan 3D ürün filmi. Açılan katalog, yelpaze gibi dağılan kartvizitler ve markalı kutu.",
+    video: "/media/marka-filmi.mp4",
+    poster: "/media/marka-filmi.jpg",
+    heroVideo: "/media/marka-filmi-hero.mp4",
+    heroPoster: "/media/marka-filmi-hero.jpg",
+    heroDim: 0.7,
+  },
+  {
+    slug: "animasyon-400tl-dikey",
+    title: "400 TL Reklamı · Dikey",
+    brand: "AR AJANS",
+    category: "reklam-filmi",
+    year: 2026,
+    duration: "0:25",
+    description:
+      "Aynı reklam filminin Instagram Reels, TikTok ve WhatsApp durumları için hazırlanan 9:16 dikey sürümü.",
+    video: "/media/animasyon-400tl-dikey.mp4",
+    poster: "/media/animasyon-400tl-dikey.jpg",
+    vertical: true,
+  },
   {
     slug: "her-sayfada-bir-iz",
     title: "Her Sayfada Bir İz",
@@ -387,8 +462,9 @@ export const WORKS: Work[] = [
 export const workBySlug = (slug: string) => WORKS.find((w) => w.slug === slug);
 
 /** Hero'da art arda dönen filmler: bütün işler, WORKS'teki sırayla. */
-export const HERO_REEL = WORKS.map((w) => w.slug);
+// dikey film hero'da dönmez (yatay ekranda kırpılır)
+export const HERO_REEL = WORKS.filter((w) => !w.vertical).map((w) => w.slug);
 /** Ana sayfadaki büyük vitrin */
-export const SHOWCASE = ["her-sayfada-bir-iz", "urun-katalogu", "katalog", "kartvizit"];
+export const SHOWCASE = ["animasyon-400tl", "iz-reklam-filmi", "animasyon-videosu", "marka-filmi", "animasyon-400tl-dikey", "her-sayfada-bir-iz"];
 
 export const ABOUT_IMAGE = "/media/hakkimizda.jpg";

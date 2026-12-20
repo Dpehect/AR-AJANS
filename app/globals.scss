@@ -431,7 +431,60 @@ svg {
   }
 }
 
-// ── intro perdesi ───────────────────────────────────────────
+// ── intro perdesi (tamamen CSS: JS yüklenmesini beklemez) ──
+@property --intro-n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@counter-style intro-pad3 {
+  system: extends decimal;
+  pad: 3 "0";
+}
+$intro-open: 2.55s;
+$ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+$ease-expo-io: cubic-bezier(0.87, 0, 0.13, 1);
+$ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+@keyframes intro-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes intro-logo {
+  from {
+    clip-path: inset(100% 0% 0% 0%);
+    transform: translateY(30px) scale(0.9);
+    filter: blur(8px) drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55));
+  }
+  to {
+    clip-path: inset(0% 0% 0% 0%);
+    transform: none;
+    filter: blur(0) drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55));
+  }
+}
+@keyframes intro-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes intro-out {
+  to { opacity: 0; transform: translateY(-14px); }
+}
+@keyframes intro-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes intro-count {
+  from { --intro-n: 0; }
+  to { --intro-n: 100; }
+}
+@keyframes intro-left {
+  to { transform: translateX(-100%); }
+}
+@keyframes intro-right {
+  to { transform: translateX(100%); }
+}
+@keyframes intro-gone {
+  to { visibility: hidden; }
+}
 .intro {
   position: fixed;
   inset: 0;
@@ -440,6 +493,10 @@ svg {
   place-items: center;
   color: var(--ink);
   pointer-events: none;
+  animation: intro-gone 0s linear calc(#{$intro-open} + 1.3s) forwards;
+  &.is-done {
+    display: none;
+  }
 }
 .intro__half {
   position: absolute;
@@ -450,9 +507,11 @@ svg {
   &--l {
     left: 0;
     box-shadow: 1px 0 0 rgba(239, 236, 230, 0.06);
+    animation: intro-left 1.25s $ease-expo-io $intro-open forwards;
   }
   &--r {
     right: 0;
+    animation: intro-right 1.25s $ease-expo-io $intro-open forwards;
   }
 }
 .intro__center {
@@ -461,6 +520,10 @@ svg {
   aspect-ratio: 220 / 150;
   display: grid;
   place-items: center;
+}
+.intro__center,
+.intro__meta {
+  animation: intro-out 0.55s cubic-bezier(0.55, 0, 1, 0.45) 2.25s forwards;
 }
 .intro__book {
   position: absolute;
@@ -472,14 +535,20 @@ svg {
   .pg,
   .spine {
     stroke-dasharray: 1;
+    stroke-dashoffset: 1;
   }
   .pg {
     stroke: rgba(239, 236, 230, 0.24);
     stroke-width: 0.3;
+    animation: intro-draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.05s forwards;
+    &:nth-child(2) {
+      animation-delay: 0.17s;
+    }
   }
   .spine {
     stroke: var(--accent);
     stroke-width: 0.35;
+    animation: intro-draw 1s cubic-bezier(0.65, 0, 0.35, 1) 0.35s forwards;
   }
 }
 .intro__brand {
@@ -490,7 +559,8 @@ svg {
   display: block;
   width: clamp(200px, 26vw, 380px);
   height: auto;
-  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55));
+  clip-path: inset(100% 0% 0% 0%);
+  animation: intro-logo 1.5s $ease-expo-out 0.35s forwards;
 }
 .intro__sub {
   display: flex;
@@ -504,6 +574,13 @@ svg {
   color: rgba(239, 236, 230, 0.55);
   span {
     display: inline-block;
+    opacity: 0;
+    animation: intro-up 0.8s ease-out forwards;
+    @for $i from 1 through 6 {
+      &:nth-child(#{$i}) {
+        animation-delay: #{1 + $i * 0.07}s;
+      }
+    }
   }
 }
 .intro__meta {
@@ -528,10 +605,21 @@ svg {
     background: var(--ink);
     transform-origin: left center;
     transform: scaleX(0);
+    animation: intro-bar 2.1s $ease-io forwards;
   }
 }
 .intro__num {
   color: var(--ink);
+  animation: intro-count 2.1s $ease-io forwards;
+  counter-reset: intro-n var(--intro-n);
+  &::after {
+    content: counter(intro-n, intro-pad3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
 }
 @include md-down {
   .intro__center {
@@ -654,6 +742,10 @@ svg {
   p {
     font-size: 0.95rem;
     animation: fadeUp 0.8s var(--ease) both;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   strong {
     font-weight: 600;
@@ -2360,4 +2452,22 @@ svg {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.25rem;
+}
+
+// ── dikey (9:16) filmler kartlarda kırpılmasın ───────────────
+.wmedia--v {
+  background: #0b0b0b;
+  .wmedia__bg {
+    position: absolute;
+    inset: -10%;
+    width: 120%;
+    height: 120%;
+    object-fit: cover;
+    filter: blur(28px) brightness(0.45) saturate(1.1);
+    transform: none;
+  }
+  .wmedia__poster,
+  .wmedia__video {
+    object-fit: contain !important;
+  }
 }

@@ -43,7 +43,11 @@ export default function WorkMedia({ work, className = "", eager = false }: { wor
   }, []);
 
   return (
-    <div className={`wmedia ${className}`} ref={wrap}>
+    <div className={`wmedia ${work.vertical ? "wmedia--v " : ""}${className}`} ref={wrap}>
+      {work.vertical && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={work.poster} alt="" loading="lazy" decoding="async" className="wmedia__bg" aria-hidden="true" />
+      )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={work.poster} alt="" loading={eager ? "eager" : "lazy"} decoding="async" className="wmedia__poster" />
       <video ref={vid} className="wmedia__video" src={work.video} muted loop playsInline preload="none" aria-hidden="true" />

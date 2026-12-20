@@ -27,8 +27,8 @@ const SERVICES = [
   },
   {
     t: "Animasyon & Reklam Filmi",
-    d: "Ürünlerinizi ve işlerinizi anlatan kısa tanıtım filmleri, 3D animasyonlar ve sosyal medya videoları.",
-    work: "her-sayfada-bir-iz",
+    d: "Ürünlerinizi ve işlerinizi anlatan kısa tanıtım filmleri, 3D animasyonlar ve sosyal medya videoları. Animasyon videosu 400 TL.",
+    work: "animasyon-400tl",
   },
 ]
 
@@ -108,7 +108,7 @@ export default function Services() {
         {SERVICES.map((s, i) => {
           const w = workBySlug(s.work);
           if (!w) return null;
-          return <video key={s.t} className={i === hover ? "is-active" : ""} src={w.video} poster={w.poster} muted loop playsInline preload="none" />;
+          return <video key={s.t} className={i === hover ? "is-active" : ""} src={w.video} poster={i === hover ? w.poster : undefined} muted loop playsInline preload="none" />;
         })}
       </div>
     </section>
